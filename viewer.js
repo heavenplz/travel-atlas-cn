@@ -26,7 +26,9 @@
     const raw = Uint8Array.from(atob(keyString.replace(/-/g, '+').replace(/_/g, '/') + '='), c => c.charCodeAt(0));
     const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
     const rev=new URLSearchParams(location.search).get('r')||'';
-    const manifestPath=/^[a-f0-9]{24}$/.test(rev)?'./release.json?r='+rev:'./release.json';
+    const manifestPath = new URL('./release.json', location.href);
+    if (/^[a-f0-9]{24}$/.test(rev)) manifestPath.searchParams.set('r', rev);
+    manifestPath.searchParams.set('t', String(Math.floor(Date.now() / 60000)));
     const release = await (await load(manifestPath, {cache:'no-store'})).json();
     async function decoded(file) {
       const envelope = new Uint8Array(await (await load('./content/' + file)).arrayBuffer());
