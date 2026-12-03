@@ -73,7 +73,21 @@
       const data = await decoded(manifest.offline);
       const html = utf8.decode(data);
       if (!html.toLowerCase().includes('<!doctype html')) throw new Error('file');
-      frame.onload = () => {document.title=frame.contentDocument?.title || '旅行图册';reveal();};
+      frame.onload = () => {
+        const guide = frame.contentDocument;
+        document.title = guide.title || '旅行图册';
+        // A srcdoc document resolves fragment links against its enclosing page.
+        guide.addEventListener('click', event => {
+          if (event.defaultPrevented) return;
+          const link = event.target.closest?.('a[href^="#"]');
+          if (!link) return;
+          const target = guide.getElementById(link.getAttribute('href').slice(1));
+          if (!target) return;
+          event.preventDefault();
+          target.scrollIntoView({ block: 'start' });
+        });
+        reveal();
+      };
       frame.srcdoc = html;
     }
   } catch (_) {
